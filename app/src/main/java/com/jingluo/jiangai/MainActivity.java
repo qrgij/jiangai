@@ -180,11 +180,13 @@ public class MainActivity extends Activity {
         try {
             java.lang.Process p = java.lang.Runtime.getRuntime().exec(
                 new String[]{"/system/bin/su", "-c", cmd + " 2>&1"});
-            java.io.BufferedReader in = p.inputReader();
+            java.io.InputStream in = p.getInputStream();
+            byte[] buf = new byte[8192];
             String out = "";
-            String line;
-            while ((line = in.readLine()) != null) {
-                out = out.concat(line).concat("\n");
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                if (n > buf.length) break;
+                out = out.concat(new String(buf, 0, n));
             }
             p.waitFor();
             return out;
