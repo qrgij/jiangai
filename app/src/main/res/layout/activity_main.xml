@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="14dip"
+    android:background="@color/bg">
+
+    <TextView
+        android:id="@+id/title_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:textColor="@color/accent"
+        android:gravity="center_horizontal" />
+
+    <TextView
+        android:id="@+id/sub_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/app_sub"
+        android:textSize="12sp"
+        android:textColor="@color/muted"
+        android:gravity="center_horizontal" />
+
+    <TextView
+        android:id="@+id/target_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dip"
+        android:text="@string/target_none"
+        android:textSize="14sp"
+        android:textColor="@color/ink" />
+
+    <Button
+        android:id="@+id/btn_pick"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dip"
+        android:text="@string/btn_pick"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/type_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dip"
+        android:text="@string/type_label"
+        android:textSize="12sp"
+        android:textColor="@color/muted" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="2dip">
+
+        <Button android:id="@+id/type_i32"
+            android:layout_width="wrap_content" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginStart="2dip" android:layout_marginEnd="2dip"
+            android:text="@string/type_i32" android:textSize="13sp" />
+        <Button android:id="@+id/type_f32"
+            android:layout_width="wrap_content" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginStart="2dip" android:layout_marginEnd="2dip"
+            android:text="@string/type_f32" android:textSize="13sp" />
+        <Button android:id="@+id/type_i64"
+            android:layout_width="wrap_content" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginStart="2dip" android:layout_marginEnd="2dip"
+            android:text="@string/type_i64" android:textSize="13sp" />
+        <Button android:id="@+id/type_f64"
+            android:layout_width="wrap_content" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginStart="2dip" android:layout_marginEnd="2dip"
+            android:text="@string/type_f64" android:textSize="13sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/input_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dip"
+        android:text="@string/input_label"
+        android:textSize="12sp"
+        android:textColor="@color/muted" />
+
+    <TextView
+        android:id="@+id/input_value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dip"
+        android:text="@string/input_zero"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:textColor="@color/accent"
+        android:gravity="center_horizontal" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="2dip">
+        <Button android:id="@+id/key_1" android:text="1" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_2" android:text="2" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_3" android:text="3" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+        <Button android:id="@+id/key_4" android:text="4" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_5" android:text="5" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_6" android:text="6" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+        <Button android:id="@+id/key_7" android:text="7" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_8" android:text="8" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_9" android:text="9" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+        <Button android:id="@+id/key_minus" android:text="-" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_0" android:text="0" android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+        <Button android:id="@+id/key_dot" android:text="." android:textSize="20sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="44dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+        <Button android:id="@+id/key_clear"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="40dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip"
+            android:text="@string/key_clear" android:textSize="14sp" />
+        <Button android:id="@+id/key_del"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="40dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip" android:layout_marginTop="3dip"
+            android:text="@string/key_del" android:textSize="14sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="6dip">
+        <Button android:id="@+id/btn_action"
+            android:layout_width="wrap_content" android:layout_weight="1"
+            android:layout_height="48dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip"
+            android:text="@string/scan_begin" android:textSize="16sp" />
+        <Button android:id="@+id/btn_show"
+            android:layout_width="wrap_content" android:layout_weight="1"
+            android:layout_height="48dip"
+            android:layout_marginStart="3dip" android:layout_marginEnd="3dip"
+            android:text="@string/btn_results" android:textSize="14sp" />
+    </LinearLayout>
+
+    <Button android:id="@+id/btn_reset"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dip"
+        android:text="@string/btn_reset"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/change_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dip"
+        android:text="@string/change_label"
+        android:textSize="12sp"
+        android:textColor="@color/muted" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+        <Button android:id="@+id/btn_big" android:text="@string/chg_big" android:textSize="13sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="40dip"
+            android:layout_marginStart="2dip" android:layout_marginEnd="2dip" android:layout_marginTop="2dip" />
+        <Button android:id="@+id/btn_small" android:text="@string/chg_small" android:textSize="13sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="40dip"
+            android:layout_marginStart="2dip" android:layout_marginEnd="2dip" android:layout_marginTop="2dip" />
+        <Button android:id="@+id/btn_change" android:text="@string/chg_change" android:textSize="13sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="40dip"
+            android:layout_marginStart="2dip" android:layout_marginEnd="2dip" android:layout_marginTop="2dip" />
+        <Button android:id="@+id/btn_same" android:text="@string/chg_same" android:textSize="13sp"
+            android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="40dip"
+            android:layout_marginStart="2dip" android:layout_marginEnd="2dip" android:layout_marginTop="2dip" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/status_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dip"
+        android:text="@string/status_idle"
+        android:textSize="13sp"
+        android:textColor="@color/ink" />
+</LinearLayout>
