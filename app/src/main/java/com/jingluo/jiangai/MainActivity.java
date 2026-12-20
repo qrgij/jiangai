@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
 
     /* 0 i32, 1 f32, 2 i64, 3 f64 */
     private int typeIndex = 0;
+    private int condIndex = 0;
     private String inputBuf = "";
 
     private boolean hasScan = false;
@@ -56,7 +57,7 @@ public class MainActivity extends Activity {
     private int lockN = 0;
 
     private TextView statusText;
-    private Button[] typeBtns = new Button[4];
+    private Button[] typeBtns = new Button[6];
     private Button btnAction;
     private Button btnShow;
 
@@ -310,14 +311,32 @@ public class MainActivity extends Activity {
         if (t == 0) return "i32";
         if (t == 1) return "f32";
         if (t == 2) return "i64";
-        return "f64";
+        if (t == 3) return "f64";
+        if (t == 4) return "i8";
+        return "i16";
+    }
+
+    private static String condName(int c) {
+        if (c == 0) return "eq";
+        if (c == 1) return "neq";
+        if (c == 2) return "big";
+        return "small";
     }
 
     private String typeLabelRes(int t) {
         if (t == 0) return getString(R.string.type_i32);
         if (t == 1) return getString(R.string.type_f32);
         if (t == 2) return getString(R.string.type_i64);
-        return getString(R.string.type_f64);
+        if (t == 3) return getString(R.string.type_f64);
+        if (t == 4) return getString(R.string.type_i8);
+        return getString(R.string.type_i16);
+    }
+
+    private String condLabelRes(int c) {
+        if (c == 0) return getString(R.string.cond_eq);
+        if (c == 1) return getString(R.string.cond_neq);
+        if (c == 2) return getString(R.string.cond_big);
+        return getString(R.string.cond_small);
     }
 
     private boolean isFloatType(int t) {
@@ -429,12 +448,18 @@ public class MainActivity extends Activity {
         typeBtns[1] = find(R.id.type_f32);
         typeBtns[2] = find(R.id.type_i64);
         typeBtns[3] = find(R.id.type_f64);
-        for (int i = 0; i < 4; i++) {
+        typeBtns[4] = find(R.id.type_i8);
+        typeBtns[5] = find(R.id.type_i16);
+        for (int i = 0; i < 6; i++) {
             final int fi = i;
             if (typeBtns[i] != null) {
                 typeBtns[i].setOnClickListener(v -> onTypeClick(fi));
             }
         }
+        Button over = find(R.id.btn_overlay);
+        if (over != null) over.setOnClickListener(v -> onOverlayClick());
+        Button cond = find(R.id.btn_cond);
+        if (cond != null) cond.setOnClickListener(v -> onCondClick());
         Button pick = find(R.id.btn_pick);
         if (pick != null) pick.setOnClickListener(v -> onPickClick());
         btnAction = find(R.id.btn_action);
@@ -444,9 +469,9 @@ public class MainActivity extends Activity {
         Button reset = find(R.id.btn_reset);
         if (reset != null) reset.setOnClickListener(v -> onResetClick());
         Button big = find(R.id.btn_big);
-        if (big != null) big.setOnClickListener(v -> onQuickFilter("big"));
+        if (big != null) big.setOnClickListener(v -> onQuickFilter("inc"));
         Button small = find(R.id.btn_small);
-        if (small != null) small.setOnClickListener(v -> onQuickFilter("small"));
+        if (small != null) small.setOnClickListener(v -> onQuickFilter("dec"));
         Button change = find(R.id.btn_change);
         if (change != null) change.setOnClickListener(v -> onQuickFilter("change"));
         Button same = find(R.id.btn_same);
@@ -464,7 +489,7 @@ public class MainActivity extends Activity {
                 : getString(R.string.target_none));
         }
         if (typeBtns[0] != null) {
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 6; i++) {
                 if (typeBtns[i] != null) {
                     typeBtns[i].setText(i == typeIndex
                         ? getString(R.string.type_on, typeLabelRes(i))
@@ -472,6 +497,8 @@ public class MainActivity extends Activity {
                 }
             }
         }
+        Button cond = find(R.id.btn_cond);
+        if (cond != null) cond.setText(condLabelRes(condIndex));
         refreshInputDisplay();
         if (btnAction != null) {
             btnAction.setText((hasScan && candCount > 0)
@@ -532,6 +559,33 @@ public class MainActivity extends Activity {
         refreshMainUi();
     }
 
+    private void onCondClick() {
+        if (busy) {
+            setHereStatus(getString(R.string.status_busy));
+            return;
+        }
+        if (screen != 0) return;
+        condIndex = (condIndex + 1) % 4;
+        hasScan = false;
+        candCount = 0;
+        candTrunc = false;
+        mainStatus = getString(R.string.status_cond_changed);
+        refreshMainUi();
+    }
+
+    private void onOverlayClick() {
+        try {
+            android.content.Intent it = new android.content.Intent();
+            it.setAction("android.settings.action.MANAGE_OVERLAY_PERMISSION");
+            startActivity(it);
+            mainStatus = getString(R.string.status_overlay);
+            if (screen == 0 && statusText != null) statusText.setText(mainStatus);
+        } catch (java.lang.Exception e) {
+            mainStatus = getString(R.string.overlay_fail);
+            if (screen == 0 && statusText != null) statusText.setText(mainStatus);
+        }
+    }
+
     private void onScanClick() {
         if (busy) {
             setHereStatus(getString(R.string.status_busy));
@@ -553,14 +607,15 @@ public class MainActivity extends Activity {
         final int pid = targetPid;
         final int ti = typeIndex;
         final String val = inputBuf;
+        final String md = condName(condIndex);
         busy = true;
         setMainStatusOnly(getString(R.string.status_scanning));
         new Thread(() -> {
             String out;
             if (first) {
-                out = sh(TOOL + " scan " + pid + " " + typeName(ti) + " " + val + " " + STATE);
+                out = sh(TOOL + " scan " + pid + " " + typeName(ti) + " " + md + " " + val + " " + STATE);
             } else {
-                out = sh(TOOL + " refine " + pid + " " + typeName(ti) + " eq " + val + " " + STATE);
+                out = sh(TOOL + " refine " + pid + " " + typeName(ti) + " " + md + " " + val + " " + STATE);
             }
             runOnUiThread(() -> {
                 busy = false;
@@ -877,6 +932,10 @@ public class MainActivity extends Activity {
         if (next != null) next.setOnClickListener(v -> onResNext());
         Button refresh = find(R.id.btn_refresh);
         if (refresh != null) refresh.setOnClickListener(v -> onResRefresh());
+        Button lockPage = find(R.id.btn_lock_page);
+        if (lockPage != null) lockPage.setOnClickListener(v -> onLockPage());
+        Button unLockPage = find(R.id.btn_unlock_page);
+        if (unLockPage != null) unLockPage.setOnClickListener(v -> onUnlockPage());
         Button back = find(R.id.btn_back);
         if (back != null) back.setOnClickListener(v -> onResBack());
         for (int i = 0; i < PER_RES; i++) {
@@ -894,6 +953,64 @@ public class MainActivity extends Activity {
     private void onResBack() {
         if (busy) return;
         enterMain();
+    }
+
+    private void refreshResultRowLabels() {
+        if (screen != 2) return;
+        int[] rowIds = {R.id.res_row_0, R.id.res_row_1, R.id.res_row_2,
+            R.id.res_row_3, R.id.res_row_4, R.id.res_row_5};
+        for (int i = 0; i < PER_RES; i++) {
+            if (resAddr[i] == null || resAddr[i].length() == 0) continue;
+            Button b = find(rowIds[i]);
+            if (b == null) continue;
+            int idx = resPage * PER_RES + i;
+            String addrDisp = getString(R.string.add_fmt, resAddr[i]);
+            if (isLocked(resAddr[i])) {
+                b.setText(getString(R.string.res_row_locked, idx + 1, addrDisp, resVal[i]));
+            } else {
+                b.setText(getString(R.string.res_row, idx + 1, addrDisp, resVal[i]));
+            }
+            b.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void onLockPage() {
+        if (busy) {
+            setHereStatus(getString(R.string.status_busy));
+            return;
+        }
+        if (!toolReady) {
+            withTool(() -> onLockPage());
+            return;
+        }
+        int locked = 0;
+        for (int i = 0; i < PER_RES; i++) {
+            if (resAddr[i] == null || resAddr[i].length() == 0) continue;
+            if (!isLocked(resAddr[i])) startLock(resAddr[i], typeIndex, resVal[i]);
+            if (isLocked(resAddr[i])) locked++;
+        }
+        if (locked == 0) setHereStatus(getString(R.string.status_lock_none));
+        else setHereStatus(getString(R.string.status_lock_page, locked));
+        refreshResultRowLabels();
+    }
+
+    private void onUnlockPage() {
+        if (busy) {
+            setHereStatus(getString(R.string.status_busy));
+            return;
+        }
+        int un = 0;
+        for (int i = 0; i < PER_RES; i++) {
+            if (resAddr[i] == null || resAddr[i].length() == 0) continue;
+            int idx = lockIndex(resAddr[i]);
+            if (idx >= 0) {
+                stopLockAt(idx);
+                un++;
+            }
+        }
+        if (un == 0) setHereStatus(getString(R.string.status_unlock_none));
+        else setHereStatus(getString(R.string.status_unlock_page, un));
+        refreshResultRowLabels();
     }
 
     private void onResPrev() {
