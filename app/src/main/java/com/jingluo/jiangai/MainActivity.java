@@ -177,10 +177,9 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    private String sh(String cmd) {
+    private String runProc(String[] argv) {
         try {
-            java.lang.Process p = java.lang.Runtime.getRuntime().exec(
-                new String[]{"/system/bin/su", "-c", cmd + " 2>&1"});
+            java.lang.Process p = java.lang.Runtime.getRuntime().exec(argv);
             java.io.InputStream in = p.getInputStream();
             byte[] buf = new byte[8192];
             String out = "";
@@ -192,8 +191,20 @@ public class MainActivity extends Activity {
             p.waitFor();
             return out;
         } catch (java.lang.Exception e) {
-            return "EX|su";
+            return "EX|proc";
         }
+    }
+
+    private String sh(String cmd) {
+        return runProc(new String[]{"/system/bin/su", "-c", cmd + " 2>&1"});
+    }
+
+    private String shPlain(String cmd) {
+        return runProc(new String[]{"/system/bin/sh", "-c", cmd + " 2>&1"});
+    }
+
+    private static boolean looksLikePs(String out) {
+        return out != null && out.indexOf("PID") >= 0;
     }
 
     private String errText(String out) {
@@ -811,11 +822,16 @@ public class MainActivity extends Activity {
         if (busy) return;
         busy = true;
         new Thread(() -> {
-            String out = sh("ps -A");
+            String res = sh("ps -A");
+            if (!looksLikePs(res)) {
+                String out2 = shPlain("ps -A");
+                if (looksLikePs(out2) || (out2 != null && out2.length() > 0)) res = out2;
+            }
+            final String fout = res;
             runOnUiThread(() -> {
                 busy = false;
                 if (screen != 1) return;
-                parseGames(out);
+                parseGames(fout);
                 gamePage = 0;
                 renderGames();
             });
@@ -833,7 +849,7 @@ public class MainActivity extends Activity {
             String line = ls[i].trim();
             if (line.length() == 0) continue;
             String[] t = boxes(line);
-            if (t.length < 10) continue;
+            if (t.length < 8) continue;
             String user = t[0];
             if (!startsWithStr(user, "u0_a")) continue;
             String pidS = t[1];
@@ -855,8 +871,8 @@ public class MainActivity extends Activity {
                 gameN++;
             }
         }
-        if (out.indexOf("EX|") >= 0 && gameN == 0) {
-            setHereStatus(getString(R.string.status_games_fail));
+        if (gameN == 0 && !looksLikePs(out)) {
+            setHereStatus(getString(R.string.status_err, errText(out)));
         } else if (gameN == 0) {
             setHereStatus(getString(R.string.games_empty));
         } else {
