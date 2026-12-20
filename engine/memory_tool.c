@@ -42,11 +42,23 @@ static int type_from_name(const char *s) {
     if (s[0] == 'f' && s[1] == '3' && s[2] == '2' && s[3] == 0) return 1;
     if (s[0] == 'i' && s[1] == '6' && s[2] == '4' && s[3] == 0) return 2;
     if (s[0] == 'f' && s[1] == '6' && s[2] == '4' && s[3] == 0) return 3;
+    if (s[0] == 'i' && s[1] == '8' && s[2] == 0) return 4;
+    if (s[0] == 'i' && s[1] == '1' && s[2] == '6' && s[3] == 0) return 5;
     return -1;
 }
 
 static int type_size(int t) {
-    return t >= 2 ? 8 : 4;
+    if (t == 4) return 1;
+    if (t == 5) return 2;
+    if (t >= 2) return 8;
+    return 4;
+}
+
+static unsigned long mask_bits(int type, unsigned long v) {
+    if (type == 4) return v & 0xffUL;
+    if (type == 5) return v & 0xffffUL;
+    if (type == 0 || type == 1) return v & 0xffffffffUL;
+    return v;
 }
 
 static unsigned long bits_from_bytes(const unsigned char *b, int sz) {
@@ -112,7 +124,7 @@ static unsigned long parse_addr(const char *s, int *ok) {
 
 static unsigned long value_bits(int type, const char *s, int *ok) {
     *ok = 0;
-    if (type == 0 || type == 2) {
+    if (type == 0 || type == 2 || type == 4 || type == 5) {
         return parse_u(s, ok);
     }
     double d = atof(s);
@@ -150,10 +162,26 @@ static double bits_to_double(int type, unsigned long bits) {
     return d;
 }
 
+static long int signed_value(int type, unsigned long bits) {
+    if (type == 0) return (long int)(int)(unsigned int)(bits & 0xffffffffUL);
+    if (type == 2) return (long int)bits;
+    if (type == 4) {
+        int v = (int)(bits & 0xffUL);
+        if (v & 0x80) v -= 0x100;
+        return (long int)v;
+    }
+    if (type == 5) {
+        int v = (int)(bits & 0xffffUL);
+        if (v & 0x8000) v -= 0x10000;
+        return (long int)v;
+    }
+    return (long int)bits;
+}
+
 static void print_value(int type, unsigned long bits) {
-    if (type == 0) printf("%d", (int)(unsigned int)bits);
+    if (type == 0 || type == 2) printf("%ld", signed_value(type, bits));
+    else if (type == 4 || type == 5) printf("%ld", signed_value(type, bits));
     else if (type == 1) printf("%.4f", bits_to_double(1, bits));
-    else if (type == 2) printf("%ld", (long int)bits);
     else printf("%.4f", bits_to_double(3, bits));
 }
 
@@ -206,7 +234,7 @@ static int load_state(const char *path, int *type, int *count) {
     }
     int t = (int)bits_from_bytes(h + 4, 4);
     int cnt = (int)bits_from_bytes(h + 8, 4);
-    if (t < 0 || t > 3) { fclose(f); return 0; }
+    if (t < 0 || t > 5) { fclose(f); return 0; }
     if (cnt < 0) cnt = 0;
     if (cnt > MAX_ENT) cnt = MAX_ENT;
     size_t got = fread(ents, REC_SZ, (size_t)cnt, f);
@@ -239,15 +267,9 @@ static int read_bits(FILE *mem, unsigned long addr, int sz, unsigned long *out) 
 
 static int cmp_values(int type, unsigned long a, unsigned long b, int *res) {
     /* res: -1 a<b, 0 equal, 1 a>b。浮点 NaN 返回 0 */
-    if (type == 0) {
-        int x = (int)(unsigned int)a;
-        int y = (int)(unsigned int)b;
-        *res = x < y ? -1 : (x > y ? 1 : 0);
-        return 1;
-    }
-    if (type == 2) {
-        long int x = (long int)a;
-        long int y = (long int)b;
+    if (type != 1 && type != 3) {
+        long int x = signed_value(type, a);
+        long int y = signed_value(type, b);
         *res = x < y ? -1 : (x > y ? 1 : 0);
         return 1;
     }
@@ -259,16 +281,21 @@ static int cmp_values(int type, unsigned long a, unsigned long b, int *res) {
 }
 
 static int cmd_scan(int argc, char **argv) {
-    if (argc < 6) { printf("ERR|args\n"); return 1; }
+    if (argc < 7) { printf("ERR|args\n"); return 1; }
     int pid = atoi(argv[2]);
     int type = type_from_name(argv[3]);
     if (type < 0) { printf("ERR|type\n"); return 1; }
+    const char *mode = argv[4];
+    int eq = (mode[0] == 'e' && mode[1] == 'q');
+    int neq = (mode[0] == 'n' && mode[1] == 'e');
+    int big = (mode[0] == 'b' && mode[1] == 'i');
+    int small = (mode[0] == 's' && mode[1] == 'm');
+    if (!eq && !neq && !big && !small) { printf("ERR|mode\n"); return 1; }
     int ok = 0;
-    unsigned long target = value_bits(type, argv[4], &ok);
+    unsigned long target = mask_bits(type, value_bits(type, argv[5], &ok));
     if (!ok) { printf("ERR|value\n"); return 1; }
     int sz = type_size(type);
-    if (type == 0 || type == 1) target &= 0xffffffffUL;
-    const char *state = argv[5];
+    const char *state = argv[6];
 
     char maps[72];
     char memp[72];
@@ -296,9 +323,18 @@ static int cmd_scan(int argc, char **argv) {
             unsigned long first = (unsigned long)((sz - (off % (unsigned long)sz)) % (unsigned long)sz);
             for (unsigned long i = first; i + (unsigned long)sz <= (unsigned long)n; i += (unsigned long)sz) {
                 unsigned long bits = bits_from_bytes(iobuf + i, sz);
-                unsigned long cmp = bits;
-                if (sz == 4) cmp &= 0xffffffffUL;
-                if (cmp == target) {
+                unsigned long cmp = mask_bits(type, bits);
+                int want = 0;
+                if (eq) want = (cmp == target);
+                else if (neq) want = (cmp != target);
+                else {
+                    int r = 0;
+                    if (cmp_values(type, cmp, target, &r)) {
+                        if (big) want = (r > 0);
+                        else if (small) want = (r < 0);
+                    }
+                }
+                if (want) {
                     if (count < MAX_ENT) {
                         ents[count].addr = off + i;
                         ents[count].bits = bits;
@@ -329,18 +365,24 @@ static int cmd_refine(int argc, char **argv) {
     if (type < 0) { printf("ERR|type\n"); return 1; }
     const char *mode = argv[4];
     int eq = (mode[0] == 'e' && mode[1] == 'q');
+    int neq = (mode[0] == 'n' && mode[1] == 'e');
     int big = (mode[0] == 'b' && mode[1] == 'i');
     int small = (mode[0] == 's' && mode[1] == 'm');
+    int inc = (mode[0] == 'i' && mode[1] == 'n');
+    int dec = (mode[0] == 'd' && mode[1] == 'e');
     int change = (mode[0] == 'c' && mode[1] == 'h');
     int same = (mode[0] == 's' && mode[1] == 'a');
-    if (!eq && !big && !small && !change && !same) { printf("ERR|mode\n"); return 1; }
+    if (!eq && !neq && !big && !small && !inc && !dec && !change && !same) {
+        printf("ERR|mode\n");
+        return 1;
+    }
+    int need_target = eq || neq || big || small;
 
     unsigned long target = 0;
     int ok = 0;
-    if (eq) {
-        target = value_bits(type, argv[5], &ok);
+    if (need_target) {
+        target = mask_bits(type, value_bits(type, argv[5], &ok));
         if (!ok) { printf("ERR|value\n"); return 1; }
-        if (type == 0 || type == 1) target &= 0xffffffffUL;
     }
 
     int ftype = 0, cnt = 0;
@@ -355,23 +397,27 @@ static int cmd_refine(int argc, char **argv) {
 
     int out = 0;
     for (int i = 0; i < cnt; i++) {
-        unsigned long old = ents[i].bits;
-        unsigned long cur = old;
+        unsigned long old = mask_bits(type, ents[i].bits);
+        unsigned long cur = ents[i].bits;
         if (!read_bits(mem, ents[i].addr, sz, &cur)) continue;
-        unsigned long c = cur;
-        if (sz == 4) c &= 0xffffffffUL;
+        unsigned long c = mask_bits(type, cur);
         int keep = 0;
         if (eq) {
             keep = (c == target);
+        } else if (neq) {
+            keep = (c != target);
         } else if (change) {
             keep = (c != old);
         } else if (same) {
             keep = (c == old);
         } else {
             int r = 0;
-            if (cmp_values(type, c, old, &r)) {
+            unsigned long against = (big || small) ? target : old;
+            if (cmp_values(type, c, against, &r)) {
                 if (big) keep = (r > 0);
                 else if (small) keep = (r < 0);
+                else if (inc) keep = (r > 0);
+                else if (dec) keep = (r < 0);
             }
         }
         if (keep) {
@@ -429,7 +475,7 @@ static int cmd_write(int argc, char **argv) {
     unsigned long val = value_bits(type, argv[5], &ok);
     if (!ok) { printf("ERR|value\n"); return 1; }
     int sz = type_size(type);
-    if (sz == 4) val &= 0xffffffffUL;
+    val = mask_bits(type, val);
 
     char memp[72];
     sprintf(memp, "/proc/%d/mem", pid);
@@ -466,7 +512,7 @@ static int cmd_hold(int argc, char **argv) {
     if (!ok) return 1;
     int parent = atoi(argv[6]);
     int sz = type_size(type);
-    if (sz == 4) val &= 0xffffffffUL;
+    val = mask_bits(type, val);
     bytes_from_bits(piece, val, sz);
 
     char memp[72];
@@ -497,7 +543,7 @@ int main(int argc, char **argv) {
     }
     const char *cmd = argv[1];
     if (cmd[0] == 'v') {
-        printf("JG-MEMTOL 1.0\n");
+        printf("JG-MEMTOL 1.1\n");
         return 0;
     }
     if (cmd[0] == 's' && cmd[1] == 'c') return cmd_scan(argc, argv);
