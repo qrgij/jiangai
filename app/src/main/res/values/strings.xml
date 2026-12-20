@@ -7,8 +7,10 @@
     <string name="type_label">数值类型（抓取前选好）</string>
     <string name="type_i32">整数</string>
     <string name="type_f32">浮点</string>
-    <string name="type_i64">64位整数</string>
-    <string name="type_f64">64位浮点</string>
+    <string name="type_i64">整64</string>
+    <string name="type_f64">浮64</string>
+    <string name="type_i8">字节</string>
+    <string name="type_i16">短整</string>
     <string name="type_on">● %1$s</string>
     <string name="type_off">○ %1$s</string>
     <string name="input_label">要抓 / 要改的数值</string>
@@ -82,5 +84,19 @@
     <string name="lock_on">解除锁定</string>
     <string name="btn_write">写入</string>
     <string name="edit_back">返回结果</string>
+    <string name="overlay_req">开启悬浮窗权限（游戏里也能看）</string>
+    <string name="status_overlay">已打开悬浮窗权限页：把「显示在其他应用上层」打开，再回来</string>
+    <string name="overlay_fail">打开权限页失败：手动去 设置 → 应用 → 简改 → 显示在其他应用上层</string>
+    <string name="cond_eq">条件：= 等于</string>
+    <string name="cond_neq">条件：≠ 不等于</string>
+    <string name="cond_big">条件：大于</string>
+    <string name="cond_small">条件：小于</string>
+    <string name="status_cond_changed">条件已换，重新抓取</string>
+    <string name="res_lock_page">锁定本页</string>
+    <string name="res_unlock_page">解除本页</string>
+    <string name="status_lock_page">已锁定本页 %1$d 条</string>
+    <string name="status_unlock_page">已解除本页 %1$d 条</string>
+    <string name="status_lock_none">本页没有可锁定的行</string>
+    <string name="status_unlock_none">本页没有锁定项</string>
     <string name="edit_idle">填好新值点「写入」；或直接锁定这一条</string>
 </resources>
